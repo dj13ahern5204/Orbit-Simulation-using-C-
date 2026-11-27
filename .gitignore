@@ -8,7 +8,5 @@ out/
 .vs/
 .vscode/
 
-# Simulation output
-output/
-*.csv
-__pycache__/
+# Backup
+_backup_before_google_style.tar.gz
