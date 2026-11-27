@@ -1,4 +1,4 @@
-# SatSim
+# Orbit Simulation using C++
 
 C++ orbit propagator. Reads satellites from a TLE file, propagates them with RK4
 (two-body + J2 gravity) and plots the orbit in Python. Standard C++17 only; no
@@ -57,7 +57,7 @@ TLEs go stale: refresh `data/iss.txt` from CelesTrak (catalog number 25544) for 
 4. `frames.h` / `astro_time.h` rotate into the Earth-fixed frame (GMST) for latitude, longitude and altitude.
 
 **Accuracy (ISS):** within about 3.5 km of SGP4 after 24 h. The remaining
-difference is mostly drag and higher gravity terms, which aren't modelled yet.
+difference is mostly drag and higher gravity terms, which aren't modeled yet.
 
 **Limits:**
 - No drag, Sun/Moon gravity or solar pressure yet.
