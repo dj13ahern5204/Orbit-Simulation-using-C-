@@ -9,4 +9,4 @@ out/
 .vscode/
 
 # Backup
-_backup_before_google_style.tar.gz
+*.tar.gz
