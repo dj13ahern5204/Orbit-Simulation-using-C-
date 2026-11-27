@@ -1,0 +1,99 @@
+# SatSim
+
+C++ orbit propagator. Reads satellites from a TLE file, propagates them with RK4
+(two-body + J2 gravity) and plots the orbit in Python. Standard C++17 only; no
+third-party C++ libraries. Code follows the Google C++ Style Guide (see
+[STYLE.md](STYLE.md)).
+
+- **Part 1 – Orbit propagation** (this): `include/satsim/`, `src/`, `apps/`, `tests/`, `scripts/`
+- **Part 2 – Attitude control**: `attitude/` (optional build, see below)
+- **Part 3 – Kalman filter**: not started
+
+## Build and run
+
+```bash
+cmake -S . -B build
+cmake --build build
+./build/orbit_sim               # propagates the ISS (data/iss.txt) for 24 h
+ctest --test-dir build          # runs the tests
+python scripts/plot_orbit.py    # plots output/orbit.csv, also saves output/orbit.png
+```
+
+In CLion: open the folder, run `orbit_sim`, then run the Python script.
+
+### Options
+
+```
+orbit_sim --tle FILE      TLE text file (default data/iss.txt)
+          --sat N|NAME    which satellite in the file: index (0 = first) or part of its name
+          --hours H       propagation time in hours (default 24)
+          --step S        RK4 step in seconds (default 10)
+          --log S         CSV output interval in seconds (default 60)
+          --no-j2         two-body gravity only
+          --out FILE      output CSV (default output/orbit.csv)
+```
+
+In CLion, set these under Run → Edit Configurations → Program arguments.
+
+### Importing other satellites
+
+Save TLEs from [CelesTrak](https://celestrak.org/NORAD/elements/) (or Space-Track)
+as a `.txt` file. Both 2-line and 3-line (with a name) formats work, and a file
+can hold many satellites:
+
+```
+orbit_sim --tle data/my_sats.txt --sat "HUBBLE"
+```
+
+TLEs go stale: refresh `data/iss.txt` from CelesTrak (catalog number 25544) for a current orbit.
+
+## How it works
+
+1. `tle.h` reads the TLE and checks the checksums.
+2. `sgp4_epoch.h` converts the TLE into position and velocity at its epoch.
+   TLE elements are SGP4 "mean" elements, so this step evaluates SGP4 once at
+   t = 0. It matches the official SGP4 code to under 1 cm for near-Earth orbits.
+3. `propagator.h` integrates `r'' = a_gravity(r)` with RK4 from that state.
+4. `frames.h` / `astro_time.h` rotate into the Earth-fixed frame (GMST) for latitude, longitude and altitude.
+
+**Accuracy (ISS):** within about 3.5 km of SGP4 after 24 h. The remaining
+difference is mostly drag and higher gravity terms, which aren't modelled yet.
+
+**Limits:**
+- No drag, Sun/Moon gravity or solar pressure yet.
+- For orbits longer than 225 min (GPS, GEO), the starting state skips SGP4's
+  Sun/Moon terms and is typically 10–20 km off. The program prints a warning.
+
+## Layout
+
+The library is built as a static library (`satsim`): declarations in
+`include/satsim/*.h`, implementations in `src/*.cc`.
+
+| File | What it does |
+|---|---|
+| `satsim/linalg.h` | Vectors, 3x3 matrices, quaternions (shared with Part 2) |
+| `satsim/constants.h` | Earth constants (WGS-84), pi |
+| `satsim/astro_time.h` | Julian dates, TLE epochs, sidereal time |
+| `satsim/tle.h` | TLE file reader |
+| `satsim/sgp4_epoch.h` | TLE → position/velocity at epoch |
+| `satsim/orbit_state.h` | Position/velocity state type |
+| `satsim/kepler.h` | Orbital elements ↔ position/velocity |
+| `satsim/propagator.h` | Gravity model (two-body + J2) and the RK4 step |
+| `satsim/frames.h` | Inertial → Earth-fixed, latitude/longitude/altitude |
+| `apps/orbit_sim.cc` | Command-line program, CSV output |
+| `tests/test_orbit.cc` | Checks against SGP4, Kepler and J2 theory |
+| `scripts/plot_orbit.py` | 3D orbit, ground track, altitude, RAAN plots |
+| `data/iss.txt` | Default satellite (ISS) |
+
+## Part 2: attitude control
+
+The attitude simulator (reaction wheels, detumble/pointing control) lives in
+`attitude/`. It is off by default. To build it, add `-DSATSIM_BUILD_ATTITUDE=ON`
+to the CMake options (CLion: Settings → Build → CMake). It still uses its own
+simple circular orbit; connecting it to this propagator is a Part 2 task.
+
+## Conventions
+
+- SI units and radians in the code; the CSV uses km, km/s and degrees.
+- Orbit frame: TEME (the frame TLEs are defined in), treated as inertial.
+- Quaternions (Part 2): scalar last, inertial → body.

@@ -1,0 +1,4 @@
+# Google C++ style. CLion picks this file up automatically
+# (Settings > Editor > Code Style > C/C++ > "Enable ClangFormat").
+# From a terminal: clang-format -i include/satsim/*.h src/*.cc ...
+BasedOnStyle: Google

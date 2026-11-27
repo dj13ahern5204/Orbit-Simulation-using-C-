@@ -1,0 +1,14 @@
+# Build output
+build/
+cmake-build-*/
+out/
+
+# IDE files
+.idea/
+.vs/
+.vscode/
+
+# Simulation output
+output/
+*.csv
+__pycache__/
