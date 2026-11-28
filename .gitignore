@@ -11,6 +11,8 @@ out/
 # Backup
 *.tar.gz
 
-
 # Output
 *.csv
+
+# Reference
+GMAT/
