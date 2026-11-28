@@ -97,3 +97,7 @@ simple circular orbit; connecting it to this propagator is a Part 2 task.
 - SI units and radians in the code; the CSV uses km, km/s and degrees.
 - Orbit frame: TEME (the frame TLEs are defined in), treated as inertial.
 - Quaternions (Part 2): scalar last, inertial → body.
+
+## Acknowledgments
+
+Parts of this project were developed with the assistance of Claude (Anthropic's AI model), used for design discussion, code generation, and review. All code was reviewed, tested, and integrated by me, and I am responsible for its correctness.
