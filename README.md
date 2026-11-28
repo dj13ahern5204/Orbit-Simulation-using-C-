@@ -1,11 +1,9 @@
 # Orbit Simulation using C++
 
 C++ orbit propagator. Reads satellites from a TLE file, propagates them with RK4
-(two-body + J2 gravity) and plots the orbit in Python. Standard C++17 only; no
-third-party C++ libraries. Code follows the Google C++ Style Guide (see
-[STYLE.md](STYLE.md)).
+(two-body + J2 gravity) and plots the orbit in Python. uses standard C++17 and code follows the Google C++ Style Guide (see[STYLE.md](STYLE.md)).
 
-- **Part 1 – Orbit propagation** (this): `include/satsim/`, `src/`, `apps/`, `tests/`, `scripts/`
+- **Part 1 – Orbit propagation** `include/satsim/`, `src/`, `apps/`, `tests/`, `scripts/`
 - **Part 2 – Attitude control**: `attitude/` (optional build, see below)
 - **Part 3 – Kalman filter**: not started
 
@@ -19,7 +17,7 @@ ctest --test-dir build          # runs the tests
 python scripts/plot_orbit.py    # plots output/orbit.csv, also saves output/orbit.png
 ```
 
-In CLion: open the folder, run `orbit_sim`, then run the Python script.
+In your IDE: open the folder, run `orbit_sim`, then run the Python script.
 
 ### Options
 
@@ -33,19 +31,17 @@ orbit_sim --tle FILE      TLE text file (default data/iss.txt)
           --out FILE      output CSV (default output/orbit.csv)
 ```
 
-In CLion, set these under Run → Edit Configurations → Program arguments.
+Set these under Run → Edit Configurations → Program arguments.
 
 ### Importing other satellites
 
-Save TLEs from [CelesTrak](https://celestrak.org/NORAD/elements/) (or Space-Track)
-as a `.txt` file. Both 2-line and 3-line (with a name) formats work, and a file
-can hold many satellites:
+Save TLEs from [SatCat](https://www.satcat.com/) (or any other TLE source) as a `.txt` file. Both 2-line and 3-line (with a name) formats work, and a file can hold many satellites:
 
 ```
 orbit_sim --tle data/my_sats.txt --sat "HUBBLE"
 ```
 
-TLEs go stale: refresh `data/iss.txt` from CelesTrak (catalog number 25544) for a current orbit.
+TLEs go stale: refresh `data/iss.txt` from SatCat (catalog number 25544) for a current orbit.
 
 ## How it works
 
@@ -64,10 +60,23 @@ difference is mostly drag and higher gravity terms, which aren't modeled yet.
 - For orbits longer than 225 min (GPS, GEO), the starting state skips SGP4's
   Sun/Moon terms and is typically 10–20 km off. The program prints a warning.
 
+## Output
+
+### Orbit Simulator
+
+![Orbit Simulator Output](./output/orbit.png)
+<p align="center">Figure 1. Orbit Simulator Output</p>
+
+### Attitude Control (*In Progress*)
+
+![Attitude Control Output](./output/attitude_output.png)
+<p align="center">Figure 2. Attitude Control Output</p>
+
+### Kalman Filter Implementation (*Upcoming*)
+
 ## Layout
 
-The library is built as a static library (`satsim`): declarations in
-`include/satsim/*.h`, implementations in `src/*.cc`.
+The library is built as a static library (`satsim`): declarations in `include/satsim/*.h`, implementations in `src/*.cc`.
 
 | File | What it does |
 |---|---|
@@ -87,10 +96,7 @@ The library is built as a static library (`satsim`): declarations in
 
 ## Part 2: attitude control
 
-The attitude simulator (reaction wheels, detumble/pointing control) lives in
-`attitude/`. It is off by default. To build it, add `-DSATSIM_BUILD_ATTITUDE=ON`
-to the CMake options (CLion: Settings → Build → CMake). It still uses its own
-simple circular orbit; connecting it to this propagator is a Part 2 task.
+The attitude simulator (reaction wheels, detumble/pointing control) lives in `attitude/`. It is off by default. To build it, add `-DSATSIM_BUILD_ATTITUDE=ON` to the CMake options. It still uses its own simple circular orbit; connecting it to this propagator is a Part 2 task.
 
 ## Conventions
 
