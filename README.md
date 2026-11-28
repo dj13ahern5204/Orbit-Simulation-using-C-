@@ -41,7 +41,7 @@ Save TLEs from [SatCat](https://www.satcat.com/) (or any other TLE source) as a 
 orbit_sim --tle data/my_sats.txt --sat "HUBBLE"
 ```
 
-TLEs go stale: refresh `data/iss.txt` from SatCat (catalog number 25544) for a current orbit.
+TLEs don't update: refresh `data/iss.txt` from SatCat (catalog number 25544) for a current orbit.
 
 ## How it works
 
@@ -60,19 +60,24 @@ difference is mostly drag and higher gravity terms, which aren't modeled yet.
 - For orbits longer than 225 min (GPS, GEO), the starting state skips SGP4's
   Sun/Moon terms and is typically 10–20 km off. The program prints a warning.
 
-## Output
+## Comparison with NASA's General Mission Analysis Tool
 
-### Orbit Simulator
+I then compared the output of my simulation with a GMAT script. The GMAT script uses the same RK4 solver and satellite TLE. It was then plotted against my output using the python script `GMAT_Comparison.py`.
+The comparisons I made:
+1. Altitude
+   2. The simulation and GMAT altitude plotted against each other
+   3. The error between the data sources
+4. RAAN Drift
+   5. The RAAN drift of both plotted against each other.
+   6. The error of the RAAN drift between sources.
+
+## Output
 
 ![Orbit Simulator Output](./output/orbit.png)
 <p align="center">Figure 1. Orbit Simulator Output</p>
 
-### Attitude Control (*In Progress*)
-
-![Attitude Control Output](./output/attitude_output.png)
-<p align="center">Figure 2. Attitude Control Output</p>
-
-### Kalman Filter Implementation (*Upcoming*)
+![GMAT Comparison](./output/satsim_vs_gmat.png)
+<p align="center">Figure 2. GMAT Comparison</p>
 
 ## Layout
 
@@ -97,6 +102,15 @@ The library is built as a static library (`satsim`): declarations in `include/sa
 ## Part 2: attitude control
 
 The attitude simulator (reaction wheels, detumble/pointing control) lives in `attitude/`. It is off by default. To build it, add `-DSATSIM_BUILD_ATTITUDE=ON` to the CMake options. It still uses its own simple circular orbit; connecting it to this propagator is a Part 2 task.
+
+### Output
+
+![Attitude Control Output](./output/attitude_output.png)
+<p align="center">Figure 3. Attitude Control Output</p>
+
+## Part 3: Kalman Filter
+
+*Upcoming*
 
 ## Conventions
 
