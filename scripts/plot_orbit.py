@@ -46,6 +46,8 @@ if not rows:
 col = {key: [float(r[key]) for r in rows] for key in rows[0]}
 t_hours = [t / 3600.0 for t in col["t_s"]]
 
+raan = col["raan_deg"][0]
+
 # ---- Figure -------------------------------------------------------------------------
 fig = plt.figure(figsize=(14, 9))
 fig.suptitle(f"{meta.get('name', 'Satellite')}   |   epoch {meta.get('epoch', '?')}   |   {meta.get('model', '')}")
@@ -57,12 +59,16 @@ ax3d.plot_wireframe(EARTH_RADIUS_KM * np.cos(u) * np.sin(v), EARTH_RADIUS_KM * n
                     EARTH_RADIUS_KM * np.cos(v), color="tab:blue", alpha=0.25, linewidth=0.5)
 ax3d.plot(col["x_km"], col["y_km"], col["z_km"], color="tab:red", linewidth=0.8)
 ax3d.scatter([col["x_km"][0]], [col["y_km"][0]], [col["z_km"][0]], color="black", s=15, label="start")
+ax3d.scatter([col["x_km"][-1]], [col["y_km"][-1]], [col["z_km"][-1]], color="black", marker="x",s=20, label="end")
 lim = max(max(abs(v) for v in col[k]) for k in ("x_km", "y_km", "z_km"))
 ax3d.set_xlim(-lim, lim); ax3d.set_ylim(-lim, lim); ax3d.set_zlim(-lim, lim)
 ax3d.set_box_aspect((1, 1, 1))
 ax3d.set_xlabel("x [km]"); ax3d.set_ylabel("y [km]"); ax3d.set_zlabel("z [km]")
 ax3d.set_title("Orbit (TEME inertial frame)")
 ax3d.legend(loc="upper left")
+azim = np.degrees(raan) - 90.0   # azimuth of the orbit normal h
+elev = 25.0
+ax3d.view_init(elev=elev, azim=azim)
 
 # 2. Ground track. Insert a break where longitude wraps from +180 to -180,
 #    so matplotlib doesn't draw a line across the whole map.
@@ -74,6 +80,7 @@ for i, (lon, lat) in enumerate(zip(col["lon_deg"], col["lat_deg"])):
     lon_plot.append(lon); lat_plot.append(lat)
 ax_gt.plot(lon_plot, lat_plot, color="tab:red", linewidth=0.8)
 ax_gt.plot(col["lon_deg"][0], col["lat_deg"][0], "ko", markersize=4, label="start")
+ax_gt.plot(col["lon_deg"][-1], col["lat_deg"][-1], "kx", markersize=6, label="end")
 ax_gt.set_xlim(-180, 180); ax_gt.set_ylim(-90, 90)
 ax_gt.set_xticks(range(-180, 181, 60)); ax_gt.set_yticks(range(-90, 91, 30))
 ax_gt.set_aspect("equal")
