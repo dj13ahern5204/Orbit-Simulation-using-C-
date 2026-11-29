@@ -72,7 +72,28 @@ ax3d.view_init(elev=elev, azim=azim)
 
 # 2. Ground track. Insert a break where longitude wraps from +180 to -180,
 #    so matplotlib doesn't draw a line across the whole map.
-ax_gt = fig.add_subplot(2, 2, 2)
+# Coastlines come from cartopy (python -m pip install cartopy); without it the
+# track is drawn on a plain lat/lon grid as before.
+try:
+    import cartopy.crs as ccrs
+    import cartopy.feature as cfeature
+except ImportError:
+    ccrs = None
+if ccrs:
+    ax_gt = fig.add_subplot(2, 2, 2, projection=ccrs.PlateCarree())
+    ax_gt.coastlines(linewidth=0.5, color="tab:blue", alpha=0.7)
+    ax_gt.add_feature(cfeature.BORDERS, linewidth=0.3, edgecolor="tab:blue", alpha=0.4)
+    ax_gt.set_global()
+    ax_gt.set_xticks(range(-180, 181, 60), crs=ccrs.PlateCarree())
+    ax_gt.set_yticks(range(-90, 91, 30), crs=ccrs.PlateCarree())
+    ax_gt.gridlines(xlocs=range(-180, 181, 30), ylocs=range(-90, 91, 30),
+                    color="gray", alpha=0.3, linewidth=0.5)
+else:
+    ax_gt = fig.add_subplot(2, 2, 2)
+    ax_gt.set_xlim(-180, 180); ax_gt.set_ylim(-90, 90)
+    ax_gt.set_xticks(range(-180, 181, 60)); ax_gt.set_yticks(range(-90, 91, 30))
+    ax_gt.set_aspect("equal")
+    ax_gt.grid(True, alpha=0.3)
 lon_plot, lat_plot = [], []
 for i, (lon, lat) in enumerate(zip(col["lon_deg"], col["lat_deg"])):
     if i > 0 and abs(lon - col["lon_deg"][i - 1]) > 180:
@@ -81,10 +102,6 @@ for i, (lon, lat) in enumerate(zip(col["lon_deg"], col["lat_deg"])):
 ax_gt.plot(lon_plot, lat_plot, color="tab:red", linewidth=0.8)
 ax_gt.plot(col["lon_deg"][0], col["lat_deg"][0], "ko", markersize=4, label="start")
 ax_gt.plot(col["lon_deg"][-1], col["lat_deg"][-1], "kx", markersize=6, label="end")
-ax_gt.set_xlim(-180, 180); ax_gt.set_ylim(-90, 90)
-ax_gt.set_xticks(range(-180, 181, 60)); ax_gt.set_yticks(range(-90, 91, 30))
-ax_gt.set_aspect("equal")
-ax_gt.grid(True, alpha=0.3)
 ax_gt.set_xlabel("Longitude [deg]"); ax_gt.set_ylabel("Latitude [deg]")
 ax_gt.set_title("Ground track")
 ax_gt.legend(loc="lower left")
