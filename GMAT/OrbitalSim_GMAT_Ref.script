@@ -7,7 +7,7 @@
 %----------------------------------------
 
 Create Spacecraft ISS;
-ISS.DateFormat = TDBGregorian;
+ISS.DateFormat = UTCGregorian;
 ISS.Epoch = '30 Nov 2026 02:29:40.434';
 ISS.CoordinateSystem = EarthMJ2000Eq;
 ISS.DisplayStateType = Keplerian;
