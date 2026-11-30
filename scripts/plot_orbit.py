@@ -18,6 +18,7 @@ from pathlib import Path
 
 try:
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter, MultipleLocator, StrMethodFormatter
     import numpy as np  # installed automatically with matplotlib
 except ImportError:
     sys.exit("matplotlib is not installed. Run:  python -m pip install matplotlib")
@@ -46,11 +47,12 @@ if not rows:
 col = {key: [float(r[key]) for r in rows] for key in rows[0]}
 t_hours = [t / 3600.0 for t in col["t_s"]]
 epoch = meta.get("epoch")
-time_label = f"Time since {epoch} [h]" if epoch else "Time since epoch [h]"
+time_label = f"Time since {epoch}" if epoch else "Time since epoch"
+hour_fmt = StrMethodFormatter("{x:g}h")  # tick labels like "0h, 10h"
 
 # ---- Figure -------------------------------------------------------------------------
 fig = plt.figure(figsize=(14, 9))
-fig.suptitle(f"{meta.get('name', 'Satellite')}   |   epoch {meta.get('epoch', '?')}   |   {meta.get('model', '')}", fontsize=18)
+fig.suptitle(f"{meta.get('name', 'Satellite')}   |   epoch {meta.get('epoch', '?')}   |   {meta.get('model', '')}", fontsize=16)
 
 # 1. 3D orbit with a wireframe Earth.
 ax3d = fig.add_subplot(2, 2, 1, projection="3d")
@@ -63,7 +65,10 @@ ax3d.scatter([col["x_km"][-1]], [col["y_km"][-1]], [col["z_km"][-1]], color="bla
 lim = max(max(abs(v) for v in col[k]) for k in ("x_km", "y_km", "z_km"))
 ax3d.set_xlim(-lim, lim); ax3d.set_ylim(-lim, lim); ax3d.set_zlim(-lim, lim)
 ax3d.set_box_aspect((1, 1, 1))
-ax3d.set_xlabel("x [km]"); ax3d.set_ylabel("y [km]"); ax3d.set_zlabel("z [km]")
+ax3d.set_xlabel("x [10³ km]"); ax3d.set_ylabel("y [10³ km]"); ax3d.set_zlabel("z [10³ km]")
+for axis in (ax3d.xaxis, ax3d.yaxis, ax3d.zaxis):  # ticks every 2000 km, labeled in thousands
+    axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v / 1000:g}"))
+    axis.set_major_locator(MultipleLocator(2000))
 ax3d.set_title("Orbit (TEME inertial frame)")
 ax3d.legend(loc="upper left")
 raan = col["raan_deg"][0]        # declares the initial RAAN for viewing
@@ -109,8 +114,9 @@ ax_gt.legend(loc="lower left")
 
 # 3. Altitude above the WGS-84 ellipsoid.
 ax_alt = fig.add_subplot(2, 2, 3)
-ax_alt.plot(t_hours, col["alt_km"])
+ax_alt.plot(t_hours, col["alt_km"], "k")
 ax_alt.set_xlabel(time_label); ax_alt.set_ylabel("Altitude [km]")
+ax_alt.xaxis.set_major_formatter(hour_fmt)
 ax_alt.set_title("Altitude")
 ax_alt.grid(True, alpha=0.3)
 
@@ -120,8 +126,9 @@ for i in range(1, len(raan)):
     while raan[i] - raan[i - 1] > 180: raan[i] -= 360
     while raan[i] - raan[i - 1] < -180: raan[i] += 360
 ax_raan = fig.add_subplot(2, 2, 4)
-ax_raan.plot(t_hours, raan)
+ax_raan.plot(t_hours, raan, "k")
 ax_raan.set_xlabel(time_label); ax_raan.set_ylabel("RAAN [deg]")
+ax_raan.xaxis.set_major_formatter(hour_fmt)
 ax_raan.set_title("Orbit-plane drift (RAAN)")
 ax_raan.grid(True, alpha=0.3)
 

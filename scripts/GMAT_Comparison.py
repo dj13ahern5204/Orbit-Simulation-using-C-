@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.ticker import StrMethodFormatter
 import numpy as np
 import pandas as pd
 
@@ -124,50 +125,51 @@ def main():
         print("note: time grids differ, GMAT values are linearly interpolated")
     alt_ref = np.interp(t, t_g, alt_g)
     raan_ref = np.interp(t, t_g, np.unwrap(raan_g, period=360.0))
-    raan_ours = np.unwrap(raan_s[keep], period=360.0)
-    alt_ours = alt_s[keep]
+    raan_sim = np.unwrap(raan_s[keep], period=360.0)
+    alt_sim = alt_s[keep]
 
-    d_alt = (alt_ours - alt_ref) * 1e3                  # m
-    d_raan = raan_ours - raan_ref                        # deg
-    d_raan = (d_raan + 180.0) % 360.0 - 180.0
-    drift = d_raan - d_raan[0]                           # deg
+    e_alt = (alt_sim - alt_ref)                         # km
+    e_raan = raan_sim - raan_ref                        # deg
+    e_raan = (e_raan + 180.0) % 360.0 - 180.0
+    drift = e_raan - e_raan[0]                           # deg
 
     th = t / 3600.0
     fig, ax = plt.subplots(2, 2, figsize=(12, 7), sharex=True)
-    ax[0, 0].plot(th, alt_ours, label="SatSim")
-    ax[0, 0].plot(th, alt_ref, "--", label="GMAT")
+    ax[0, 0].plot(th, alt_sim,"k", label="SatSim")
+    ax[0, 0].plot(th, alt_ref, "r--", label="GMAT")
     ax[0, 0].set_ylabel("Altitude [km]")
     ax[0, 0].legend()
-    ax[1, 0].plot(th, d_alt, "k")
-    ax[1, 0].set_ylabel("Δ altitude [m]")
+    ax[1, 0].plot(th, e_alt, "k")
+    ax[1, 0].set_ylabel("Altitude Error [km]")
 
-    ax[0, 1].plot(th, raan_ours - raan_ours[0], label="SatSim")
-    ax[0, 1].plot(th, raan_ref - raan_ref[0], "--", label="GMAT")
+    ax[0, 1].plot(th, raan_sim - raan_sim[0],"k", label="SatSim")
+    ax[0, 1].plot(th, raan_ref - raan_ref[0], "r--", label="GMAT")
     ax[0, 1].set_ylabel("RAAN − RAAN₀ [deg]")
     ax[0, 1].legend()
-    ax[1, 1].plot(th, drift * 3600.0, "k")
-    ax[1, 1].set_ylabel("Δ RAAN drift [arcsec]")
+    ax[1, 1].plot(th, drift * 1e3, "k")
+    ax[1, 1].set_ylabel("RAAN Drift Error [10⁻³ deg]")
 
-    xl = (f"Time since {epoch0:%Y-%m-%d %H:%M:%S.%f}"[:-3] + " UTC [h]" if epoch0
-          else "Time since epoch [h]")
+    xl = (f"Time since {epoch0:%Y-%m-%d %H:%M:%S.%f}"[:-3] + " UTC" if epoch0
+          else "Time since epoch")
     for x in ax.flat:
         x.grid(alpha=0.3)
     for x in ax[1]:
         x.set_xlabel(xl)
-    fig.suptitle("SatSim vs. GMAT Comparison", fontsize=18)
+        x.xaxis.set_major_formatter(StrMethodFormatter("{x:g}h"))
+    fig.suptitle("SatSim vs. GMAT Comparison", fontsize=16)
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     print(f"saved plot to {out.resolve()}")
 
     days = (t[-1] - t[0]) / 86400.0
-    rate_s = (raan_ours[-1] - raan_ours[0]) / days
+    rate_s = (raan_sim[-1] - raan_sim[0]) / days
     rate_g = (raan_ref[-1] - raan_ref[0]) / days
-    print(f"initial RAAN offset  = {d_raan[0]:.4f} deg (frame/initial state)")
+    print(f"initial RAAN offset  = {e_raan[0]:.4f} deg (frame/initial state)")
     print(f"RAAN rate SatSim     = {rate_s:.5f} deg/day")
     print(f"RAAN rate GMAT       = {rate_g:.5f} deg/day")
-    print(f"final RAAN drift err = {drift[-1] * 3600:.2f} arcsec")
-    print(f"altitude err  mean = {d_alt.mean():.1f} m, "
-          f"max |.| = {np.abs(d_alt).max():.1f} m")
+    print(f"final RAAN drift err = {drift[-1]:.2f} deg")
+    print(f"altitude err  mean = {e_alt.mean():.1f} m, "
+          f"max |.| = {np.abs(e_alt).max():.1f} m")
     plt.show()
 
 
