@@ -106,16 +106,12 @@ The library is built as a static library (`satsim`): declarations in `include/sa
 
 ## Part 2: attitude control
 
-The attitude simulator (reaction wheels, detumble/pointing control) lives in `attitude/`. It is off by default. To build it, add `-DSATSIM_BUILD_ATTITUDE=ON` to the CMake options. It still uses its own simple circular orbit; connecting it to this propagator is a Part 2 task.
+The attitude simulator (reaction wheels, detumble/pointing control) lives in `attitude/`. It is off by default. To build it, add `-DSATSIM_BUILD_ATTITUDE=ON` to the CMake options. It still uses its own simple circular orbit; connecting it to this propagator will be added in a future version.
 
 ### Output
 
 ![Attitude Control Output](./output/attitude_output.png)
 <p align="center">Figure 3. Attitude Control Output</p>
-
-## Part 3: Kalman Filter
-
-*Upcoming*
 
 ## Conventions
 
