@@ -4,7 +4,7 @@ C++ orbit propagator. Reads satellites from a TLE file, propagates them with RK4
 (two-body + J2 gravity) and plots the orbit in Python. uses standard C++17 and code follows the Google C++ Style Guide (see [STYLE.md](STYLE.md)).
 
 - **Part 1 – Orbit propagation** `include/satsim/`, `src/`, `apps/`, `tests/`, `scripts/`
-- **Part 2 – Attitude control**: `attitude/` (optional build, see below)
+- **Part 2 – Attitude control**: `attitude/` (in progress, optional build, see below)
 - **Part 3 – Kalman filter**: not started
 
 ## Build and run
@@ -79,10 +79,10 @@ The comparisons I made:
 ## Output
 
 ![Orbit Simulator Output](./output/orbit.png)
-<p align="center">Figure 1. Orbit Simulator Output</p>
+<p align="center"><i>Figure 1. Orbit Simulator Output</i></p>
 
 ![GMAT Comparison](./output/satsim_vs_gmat.png)
-<p align="center">Figure 2. GMAT Comparison</p>
+<p align="center"><i>Figure 2. GMAT Comparison</i></p>
 
 ## Layout
 
@@ -111,7 +111,7 @@ The attitude simulator (reaction wheels, detumble/pointing control) lives in `at
 ### Output
 
 ![Attitude Control Output](./output/attitude_output.png)
-<p align="center">Figure 3. Attitude Control Output</p>
+<p align="center"><i>Figure 3. Attitude Control Output</i></p>
 
 ## Conventions
 
