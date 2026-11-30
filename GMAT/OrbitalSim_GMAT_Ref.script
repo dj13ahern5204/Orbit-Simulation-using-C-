@@ -1,0 +1,164 @@
+%General Mission Analysis Tool(GMAT) Script
+%Created: 2026-11-28 16:09:45
+
+
+%----------------------------------------
+%---------- Spacecraft
+%----------------------------------------
+
+Create Spacecraft ISS;
+ISS.DateFormat = TDBGregorian;
+ISS.Epoch = '30 Nov 2026 02:29:40.434';
+ISS.CoordinateSystem = EarthMJ2000Eq;
+ISS.DisplayStateType = Keplerian;
+ISS.SMA = 6802.399999999999;
+ISS.ECC = 0.00187;
+ISS.INC = 51.651;
+ISS.RAAN = 198.993;
+ISS.AOP = 58.47500000000279;
+ISS.TA = 301.5249999999972;
+ISS.DryMass = 850;
+ISS.Cd = 2.2;
+ISS.Cr = 1.8;
+ISS.DragArea = 15;
+ISS.SRPArea = 1;
+ISS.SPADDragScaleFactor = 1;
+ISS.SPADSRPScaleFactor = 1;
+ISS.AtmosDensityScaleFactor = 1;
+ISS.ExtendedMassPropertiesModel = 'None';
+ISS.NAIFId = -10000001;
+ISS.NAIFIdReferenceFrame = -9000001;
+ISS.OrbitColor = Red;
+ISS.TargetColor = Teal;
+ISS.OrbitErrorCovariance = [ 1e+70 0 0 0 0 0 ; 0 1e+70 0 0 0 0 ; 0 0 1e+70 0 0 0 ; 0 0 0 1e+70 0 0 ; 0 0 0 0 1e+70 0 ; 0 0 0 0 0 1e+70 ];
+ISS.CdSigma = 1e+70;
+ISS.CrSigma = 1e+70;
+ISS.Id = 'SatId';
+ISS.Attitude = CoordinateSystemFixed;
+ISS.SPADSRPInterpolationMethod = Bilinear;
+ISS.SPADSRPScaleFactorSigma = 1e+70;
+ISS.SPADDragInterpolationMethod = Bilinear;
+ISS.SPADDragScaleFactorSigma = 1e+70;
+ISS.AtmosDensityScaleFactorSigma = 1e+70;
+ISS.ModelFile = 'aura.3ds';
+ISS.ModelOffsetX = 0;
+ISS.ModelOffsetY = 0;
+ISS.ModelOffsetZ = 0;
+ISS.ModelRotationX = 0;
+ISS.ModelRotationY = 0;
+ISS.ModelRotationZ = 0;
+ISS.ModelScale = 1;
+ISS.AttitudeDisplayStateType = 'Quaternion';
+ISS.AttitudeRateDisplayStateType = 'AngularVelocity';
+ISS.AttitudeCoordinateSystem = EarthMJ2000Eq;
+ISS.EulerAngleSequence = '321';
+
+
+
+%----------------------------------------
+%---------- ForceModels
+%----------------------------------------
+
+Create ForceModel DefaultProp_ForceModel;
+DefaultProp_ForceModel.CentralBody = Earth;
+DefaultProp_ForceModel.PrimaryBodies = {Earth};
+DefaultProp_ForceModel.Drag = None;
+DefaultProp_ForceModel.SRP = Off;
+DefaultProp_ForceModel.RelativisticCorrection = Off;
+DefaultProp_ForceModel.ErrorControl = RSSStep;
+DefaultProp_ForceModel.GravityField.Earth.Degree = 4;
+DefaultProp_ForceModel.GravityField.Earth.Order = 4;
+DefaultProp_ForceModel.GravityField.Earth.StmLimit = 100;
+DefaultProp_ForceModel.GravityField.Earth.PotentialFile = 'JGM2.cof';
+DefaultProp_ForceModel.GravityField.Earth.TideModel = 'None';
+
+%----------------------------------------
+%---------- Propagators
+%----------------------------------------
+
+Create Propagator DefaultProp;
+DefaultProp.FM = DefaultProp_ForceModel;
+DefaultProp.Type = RungeKutta4;
+DefaultProp.InitialStepSize = 60;
+DefaultProp.Accuracy = 9.999999999999999e-12;
+DefaultProp.MinStep = 60;
+DefaultProp.MaxStep = 60;
+DefaultProp.MaxStepAttempts = 50;
+DefaultProp.StopIfAccuracyIsViolated = true;
+
+%----------------------------------------
+%---------- Subscribers
+%----------------------------------------
+
+Create OrbitView DefaultOrbitView;
+DefaultOrbitView.SolverIterations = Current;
+DefaultOrbitView.UpperLeft = [ 0.0008928571428571428 0 ];
+DefaultOrbitView.Size = [ 0.5 0.6221928665785997 ];
+DefaultOrbitView.RelativeZOrder = 47;
+DefaultOrbitView.Maximized = false;
+DefaultOrbitView.Add = {ISS, Earth};
+DefaultOrbitView.CoordinateSystem = EarthMJ2000Eq;
+DefaultOrbitView.DrawObject = [ true true ];
+DefaultOrbitView.DataCollectFrequency = 1;
+DefaultOrbitView.UpdatePlotFrequency = 50;
+DefaultOrbitView.NumPointsToRedraw = 0;
+DefaultOrbitView.ShowPlot = true;
+DefaultOrbitView.MaxPlotPoints = 20000;
+DefaultOrbitView.ShowLabels = true;
+DefaultOrbitView.ViewPointReference = Earth;
+DefaultOrbitView.ViewPointVector = [ 30000 0 0 ];
+DefaultOrbitView.ViewDirection = Earth;
+DefaultOrbitView.ViewScaleFactor = 1;
+DefaultOrbitView.ViewUpCoordinateSystem = EarthMJ2000Eq;
+DefaultOrbitView.ViewUpAxis = Z;
+DefaultOrbitView.EclipticPlane = Off;
+DefaultOrbitView.XYPlane = On;
+DefaultOrbitView.WireFrame = Off;
+DefaultOrbitView.Axes = On;
+DefaultOrbitView.Grid = Off;
+DefaultOrbitView.SunLine = Off;
+DefaultOrbitView.UseInitialView = On;
+DefaultOrbitView.StarCount = 7000;
+DefaultOrbitView.EnableStars = On;
+DefaultOrbitView.EnableConstellations = On;
+
+Create GroundTrackPlot DefaultGroundTrackPlot;
+DefaultGroundTrackPlot.SolverIterations = Current;
+DefaultGroundTrackPlot.UpperLeft = [ 0.0008928571428571428 0.6221928665785997 ];
+DefaultGroundTrackPlot.Size = [ 0.5 0.6221928665785997 ];
+DefaultGroundTrackPlot.RelativeZOrder = 51;
+DefaultGroundTrackPlot.Maximized = false;
+DefaultGroundTrackPlot.Add = {ISS};
+DefaultGroundTrackPlot.DataCollectFrequency = 1;
+DefaultGroundTrackPlot.UpdatePlotFrequency = 50;
+DefaultGroundTrackPlot.NumPointsToRedraw = 0;
+DefaultGroundTrackPlot.ShowPlot = true;
+DefaultGroundTrackPlot.MaxPlotPoints = 20000;
+DefaultGroundTrackPlot.CentralBody = Earth;
+DefaultGroundTrackPlot.TextureMap = 'ModifiedBlueMarble.jpg';
+
+Create ReportFile ReportFile1;
+ReportFile1.SolverIterations = Current;
+ReportFile1.UpperLeft = [ 0 0 ];
+ReportFile1.Size = [ 0 0 ];
+ReportFile1.RelativeZOrder = 0;
+ReportFile1.Maximized = false;
+ReportFile1.Filename = 'C:\Users\dj13a\CLionProjects\SatSim\GMAT\OrbitSim_GMAT_Report.csv';
+ReportFile1.Precision = 16;
+ReportFile1.Add = {ISS.UTCGregorian, ISS.EarthMJ2000Eq.X, ISS.EarthMJ2000Eq.Y, ISS.EarthMJ2000Eq.Z, ISS.EarthMJ2000Eq.VX, ISS.EarthMJ2000Eq.VY, ISS.EarthMJ2000Eq.VZ, ISS.Earth.Latitude, ISS.Earth.Longitude, ISS.Earth.Altitude, ISS.Earth.SMA, ISS.Earth.ECC, ISS.EarthMJ2000Eq.INC, ISS.EarthMJ2000Eq.RAAN, ISS.EarthMJ2000Eq.AOP};
+ReportFile1.WriteHeaders = true;
+ReportFile1.LeftJustify = On;
+ReportFile1.ZeroFill = Off;
+ReportFile1.FixedWidth = true;
+ReportFile1.Delimiter = ' ';
+ReportFile1.ColumnWidth = 23;
+ReportFile1.WriteReport = true;
+ReportFile1.AppendToExistingFile = false;
+
+
+%----------------------------------------
+%---------- Mission Sequence
+%----------------------------------------
+
+BeginMissionSequence;
+Propagate DefaultProp(ISS) {ISS.ElapsedDays = 1};
