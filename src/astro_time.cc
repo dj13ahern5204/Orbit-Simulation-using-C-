@@ -36,12 +36,14 @@ std::string JulianDateToString(double jd) {
   const int month = static_cast<int>(e < 14 ? e - 1 : e - 13);
   const int year = static_cast<int>(month > 2 ? c - 4716 : c - 4715);
 
-  // Seconds into the day; clamp so we never print 24:00:00.
-  int secs = static_cast<int>(std::lround(f * kSecondsPerDay));
-  if (secs >= 86400) secs = 86399;
+  // Milliseconds into the day; clamp so we never print 24:00:00.000.
+  long ms = std::lround(f * kSecondsPerDay * 1000.0);
+  if (ms >= 86400000L) ms = 86399999L;
+  const long secs = ms / 1000;
   char buf[80];
-  std::snprintf(buf, sizeof buf, "%04d-%02d-%02d %02d:%02d:%02d UTC", year,
-                month, day, secs / 3600, (secs / 60) % 60, secs % 60);
+  std::snprintf(buf, sizeof buf, "%04d-%02d-%02d %02ld:%02ld:%02ld.%03ld UTC",
+                year, month, day, secs / 3600, (secs / 60) % 60, secs % 60,
+                ms % 1000);
   return buf;
 }
 

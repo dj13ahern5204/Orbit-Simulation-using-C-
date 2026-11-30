@@ -3,10 +3,6 @@ build/
 cmake-build-*/
 out/
 
-# IDE files
-.idea/
-.vs/
-.vscode/
 
 # Backup
 *.tar.gz
@@ -15,4 +11,4 @@ out/
 *.csv
 
 # Reference
-GMAT/
+*.bak

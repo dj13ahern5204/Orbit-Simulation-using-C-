@@ -133,8 +133,8 @@ int Run(const Options& opt) {
   const OrbitalElements el0 = StateToElements(state);
   const double period = 2.0 * kPi * std::sqrt(el0.a * el0.a * el0.a / kEarthMu);
   std::printf(
-      "Orbit    : a = %.1f km, e = %.5f, i = %.3f deg, period = %.1f min\n",
-      el0.a / 1e3, el0.e, RadToDeg(el0.i), period / 60.0);
+      "Orbit    : a = %.1f km, e = %.5f, i = %.3f deg, RAAN = %.3f deg, AOP = %.3f deg, TA = %.3f deg, period = %.1f min\n",
+      el0.a / 1e3, el0.e, RadToDeg(el0.i), RadToDeg(el0.raan), RadToDeg(el0.argp), RadToDeg(el0.nu), period / 60.0);
   if (period > 225.0 * 60.0) {
     std::printf(
         "WARNING  : period > 225 min ('deep space'). The starting state skips "

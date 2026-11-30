@@ -53,7 +53,9 @@ if(SATSIM_BUILD_ATTITUDE)
         ${CMAKE_CURRENT_SOURCE_DIR}/attitude/include)
     target_link_libraries(satsim_attitude PUBLIC satsim)
 
-    add_executable(attitude_demo attitude/apps/attitude_demo.cc)
+    add_executable(attitude_demo attitude/apps/attitude_demo.cc
+            attitude/apps/attitude_demo.cc
+            attitude/apps/attitude_demo.cc)
     target_link_libraries(attitude_demo PRIVATE satsim_attitude)
     target_compile_definitions(attitude_demo PRIVATE
         ATTITUDE_OUTPUT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/output")

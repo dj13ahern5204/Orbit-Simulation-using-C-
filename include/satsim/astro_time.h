@@ -23,7 +23,7 @@ double JulianDate(int year, int month, int day, int hour = 0, int minute = 0,
 // 00-56 -> 20xx) and fractional day of year (day 1.0 = Jan 1, 00:00).
 double JulianDateFromTleEpoch(int two_digit_year, double day_of_year);
 
-// Formats a Julian date as "YYYY-MM-DD hh:mm:ss UTC".
+// Formats a Julian date as "YYYY-MM-DD hh:mm:ss.sss UTC".
 std::string JulianDateToString(double jd);
 
 // Returns Greenwich Mean Sidereal Time [rad] (IAU-82 model): the angle between

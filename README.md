@@ -12,9 +12,14 @@ C++ orbit propagator. Reads satellites from a TLE file, propagates them with RK4
 ```bash
 cmake -S . -B build
 cmake --build build
-./build/orbit_sim               # propagates the ISS (data/iss.txt) for 24 h
-ctest --test-dir build          # runs the tests
-python scripts/plot_orbit.py    # plots output/orbit.csv, also saves output/orbit.png
+./build/orbit_sim                   # propagates the ISS (data/iss.txt) for 24 h
+ctest --test-dir build              # runs the tests
+```
+Plotting:
+
+```bash
+python scripts/plot_orbit.py        # plots output/orbit.csv, also saves output/orbit.png
+python scripts/GMAT_Comparison.py   # plots the the difference between output/orbit.csv and the GMAT results
 ```
 
 In your IDE: open the folder, run `orbit_sim`, then run the Python script.

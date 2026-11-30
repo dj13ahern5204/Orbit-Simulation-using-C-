@@ -6,7 +6,10 @@ Plots
      removed, so a constant frame offset TEME vs MJ2000 doesn't hide it)
 
 Usage:
-    python compare_gmat.py satsim.csv gmat.txt [--out diff.png]
+    python scripts/GMAT_Comparison.py [satsim.csv] [gmat.txt] [--out diff.png]
+
+Defaults: output/orbit.csv, GMAT/OrbitSim_GMAT_Report.csv,
+output/satsim_vs_gmat.png.
 """
 import argparse
 import re
@@ -24,10 +27,12 @@ GMAT_TIME = "ISS.UTCGregorian"          # or a numeric one, e.g. ISS.ElapsedSecs
 GMAT_ALT = "ISS.Earth.Altitude"
 GMAT_RAAN = "ISS.EarthMJ2000Eq.RAAN"
 
-# Default plot location: <repo>/Output/, found from this script's location
-# (<repo>/scripts/), so it works no matter which folder you run it from.
-DEFAULT_OUT = (Path(__file__).resolve().parent.parent / "Output"
-               / "satsim_vs_gmat.png")
+# Default file locations, found from this script's location (<repo>/scripts/),
+# so it works no matter which folder you run it from.
+REPO = Path(__file__).resolve().parent.parent
+DEFAULT_SATSIM = REPO / "output" / "orbit.csv"
+DEFAULT_GMAT = REPO / "GMAT" / "OrbitSim_GMAT_Report.csv"
+DEFAULT_OUT = REPO / "output" / "satsim_vs_gmat.png"
 # -----------------------------------------------------------------------------
 
 # GMAT UTCGregorian, e.g. "28 Nov 2026 12:34:56.789" (contains spaces).
@@ -87,8 +92,8 @@ def load_gmat(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("satsim")
-    ap.add_argument("gmat")
+    ap.add_argument("satsim", nargs="?", default=str(DEFAULT_SATSIM))
+    ap.add_argument("gmat", nargs="?", default=str(DEFAULT_GMAT))
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     a = ap.parse_args()
     out = Path(a.out)

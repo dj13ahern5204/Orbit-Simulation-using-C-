@@ -49,7 +49,7 @@ void TestTime() {
                "Julian date of J2000");
   SATSIM_CHECK(std::fabs(RadToDeg(Gmst(kJ2000)) - 280.46061837) < 1e-6,
                "GMST at J2000 = 280.4606 deg");
-  SATSIM_CHECK(JulianDateToString(kJ2000) == "2000-01-01 12:00:00 UTC",
+  SATSIM_CHECK(JulianDateToString(kJ2000) == "2000-01-01 12:00:00.000 UTC",
                "Julian date -> string");
 }
 
