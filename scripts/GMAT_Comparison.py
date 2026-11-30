@@ -47,9 +47,14 @@ def require(df, cols, path):
 
 
 def load_satsim(path):
-    """Return t [s], alt [km], raan [deg]. Skips any preamble lines."""
+    """Return t [s], alt [km], raan [deg], epoch (from '# epoch:' or None)."""
     with open(path) as f:
         lines = f.readlines()
+    epoch = None
+    for ln in lines:
+        if ln.startswith("# epoch:"):
+            epoch = datetime.strptime(ln.split(":", 1)[1].strip(),
+                                      "%Y-%m-%d %H:%M:%S.%f UTC")
     skip = next((i for i, ln in enumerate(lines) if len(ln.split(",")) >= 3),
                 None)
     if skip is None:
@@ -59,11 +64,14 @@ def load_satsim(path):
     require(df, [SATSIM_TIME, SATSIM_ALT, SATSIM_RAAN], path)
     df = df.sort_values(SATSIM_TIME)
     return (df[SATSIM_TIME].to_numpy(float), df[SATSIM_ALT].to_numpy(float),
-            df[SATSIM_RAAN].to_numpy(float))
+            df[SATSIM_RAAN].to_numpy(float), epoch)
 
 
-def load_gmat(path):
-    """Return t [s since first row], alt [km], raan [deg], first epoch."""
+def load_gmat(path, t0=None):
+    """Return t [s], alt [km], raan [deg], first epoch.
+
+    t is measured from t0 (SatSim's epoch) when given, else from the first row.
+    """
     with open(path) as f:
         lines = [ln for ln in f if ln.strip()]
     header = lines[0].split()
@@ -83,7 +91,8 @@ def load_gmat(path):
         epochs = [datetime.strptime(s, "%d_%b_%Y_%H:%M:%S.%f")
                   for s in df[GMAT_TIME]]
         epoch0 = epochs[0]
-        t = np.array([(e - epoch0).total_seconds() for e in epochs])
+        ref = t0 or epoch0
+        t = np.array([(e - ref).total_seconds() for e in epochs])
     alt = df[GMAT_ALT].astype(float).to_numpy()
     raan = df[GMAT_RAAN].astype(float).to_numpy()
     _, idx = np.unique(t, return_index=True)  # drop repeated epochs
@@ -99,8 +108,13 @@ def main():
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    t_s, alt_s, raan_s = load_satsim(a.satsim)
-    t_g, alt_g, raan_g, epoch0 = load_gmat(a.gmat)
+    t_s, alt_s, raan_s, epoch_s = load_satsim(a.satsim)
+    t_g, alt_g, raan_g, epoch_g = load_gmat(a.gmat, epoch_s)
+    if epoch_s and epoch_g and abs((epoch_g - epoch_s).total_seconds()) > 1e-3:
+        print(f"WARNING: GMAT starts at {epoch_g} UTC but SatSim epoch is "
+              f"{epoch_s} UTC ({(epoch_g - epoch_s).total_seconds():+.3f} s). "
+              "Check ISS.DateFormat in the GMAT script (should be UTCGregorian).")
+    epoch0 = epoch_s or epoch_g
 
     # Compare on SatSim's times inside GMAT's span. Unwrap RAAN so 0/360
     # crossings don't show up as jumps.
@@ -134,13 +148,13 @@ def main():
     ax[1, 1].plot(th, drift * 3600.0, "k")
     ax[1, 1].set_ylabel("Δ RAAN drift [arcsec]")
 
-    xl = (f"Time since {epoch0:%Y-%m-%d %H:%M:%S} UTC [h]" if epoch0
+    xl = (f"Time since {epoch0:%Y-%m-%d %H:%M:%S.%f}"[:-3] + " UTC [h]" if epoch0
           else "Time since epoch [h]")
     for x in ax.flat:
         x.grid(alpha=0.3)
     for x in ax[1]:
         x.set_xlabel(xl)
-    fig.suptitle("SatSim − GMAT")
+    fig.suptitle("SatSim vs. GMAT Comparison", fontsize=18)
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     print(f"saved plot to {out.resolve()}")

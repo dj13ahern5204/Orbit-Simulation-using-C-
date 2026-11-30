@@ -45,18 +45,18 @@ if not rows:
     sys.exit(f"CSV has no data rows: {csv_path}")
 col = {key: [float(r[key]) for r in rows] for key in rows[0]}
 t_hours = [t / 3600.0 for t in col["t_s"]]
-
-raan = col["raan_deg"][0]
+epoch = meta.get("epoch")
+time_label = f"Time since {epoch} [h]" if epoch else "Time since epoch [h]"
 
 # ---- Figure -------------------------------------------------------------------------
 fig = plt.figure(figsize=(14, 9))
-fig.suptitle(f"{meta.get('name', 'Satellite')}   |   epoch {meta.get('epoch', '?')}   |   {meta.get('model', '')}")
+fig.suptitle(f"{meta.get('name', 'Satellite')}   |   epoch {meta.get('epoch', '?')}   |   {meta.get('model', '')}", fontsize=18)
 
 # 1. 3D orbit with a wireframe Earth.
 ax3d = fig.add_subplot(2, 2, 1, projection="3d")
 u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 25), np.linspace(0, np.pi, 13))
 ax3d.plot_wireframe(EARTH_RADIUS_KM * np.cos(u) * np.sin(v), EARTH_RADIUS_KM * np.sin(u) * np.sin(v),
-                    EARTH_RADIUS_KM * np.cos(v), color="tab:blue", alpha=0.25, linewidth=0.5)
+                    EARTH_RADIUS_KM * np.cos(v), color="tab:blue", alpha=0.5, linewidth=0.5)
 ax3d.plot(col["x_km"], col["y_km"], col["z_km"], color="tab:red", linewidth=0.8)
 ax3d.scatter([col["x_km"][0]], [col["y_km"][0]], [col["z_km"][0]], color="black", s=15, label="start")
 ax3d.scatter([col["x_km"][-1]], [col["y_km"][-1]], [col["z_km"][-1]], color="black", marker="x",s=20, label="end")
@@ -66,6 +66,7 @@ ax3d.set_box_aspect((1, 1, 1))
 ax3d.set_xlabel("x [km]"); ax3d.set_ylabel("y [km]"); ax3d.set_zlabel("z [km]")
 ax3d.set_title("Orbit (TEME inertial frame)")
 ax3d.legend(loc="upper left")
+raan = col["raan_deg"][0]        # declares the initial RAAN for viewing
 azim = np.degrees(raan) - 90.0   # azimuth of the orbit normal h
 elev = 25.0
 ax3d.view_init(elev=elev, azim=azim)
@@ -109,7 +110,7 @@ ax_gt.legend(loc="lower left")
 # 3. Altitude above the WGS-84 ellipsoid.
 ax_alt = fig.add_subplot(2, 2, 3)
 ax_alt.plot(t_hours, col["alt_km"])
-ax_alt.set_xlabel("Time since epoch [h]"); ax_alt.set_ylabel("Altitude [km]")
+ax_alt.set_xlabel(time_label); ax_alt.set_ylabel("Altitude [km]")
 ax_alt.set_title("Altitude")
 ax_alt.grid(True, alpha=0.3)
 
@@ -120,7 +121,7 @@ for i in range(1, len(raan)):
     while raan[i] - raan[i - 1] < -180: raan[i] += 360
 ax_raan = fig.add_subplot(2, 2, 4)
 ax_raan.plot(t_hours, raan)
-ax_raan.set_xlabel("Time since epoch [h]"); ax_raan.set_ylabel("RAAN [deg]")
+ax_raan.set_xlabel(time_label); ax_raan.set_ylabel("RAAN [deg]")
 ax_raan.set_title("Orbit-plane drift (RAAN)")
 ax_raan.grid(True, alpha=0.3)
 
