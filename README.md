@@ -70,11 +70,11 @@ differences are mostly drag and higher gravity terms, which aren't modeled yet.
 I then compared the output of my simulation with a GMAT script. The GMAT script uses the same RK4 solver and satellite TLE. It was then plotted against my output using the Python script `GMAT_Comparison.py`.
 The comparisons I made:
 1. Altitude
-   2. The simulation and GMAT altitude plotted against each other
-   3. The error between the data sources
-4. RAAN Drift
-   5. The RAAN drift of both plotted against each other.
-   6. The error of the RAAN drift between sources.
+   i. The simulation and GMAT altitude plotted against each other
+   ii. The error between the data sources
+2. RAAN Drift
+   i. The RAAN drift of both plotted against each other.
+   ii. The error of the RAAN drift between sources.
 
 ## Output
 
